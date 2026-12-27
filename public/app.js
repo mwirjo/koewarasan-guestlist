@@ -3,115 +3,51 @@
   adminPassword: sessionStorage.getItem('koewarasan_admin_pw') || '',
   locked: false,
   deadlineIso: '',
+  attendanceMode: 'solo',
+  familyCount: 2,
+  editingGuest: null,
 };
 
 const el = {
-  banner: document.getElementById('deadlineBanner'),
-  statEntries: document.getElementById('statEntries'),
-  statAttending: document.getElementById('statAttending'),
-  statHeadcount: document.getElementById('statHeadcount'),
-  statDeclined: document.getElementById('statDeclined'),
+  headerSummary: document.getElementById('headerSummary'),
+  footerTotals: document.getElementById('footerTotals'),
+  deadlineBanner: document.getElementById('deadlineBanner'),
   searchInput: document.getElementById('searchInput'),
-  guestList: document.getElementById('guestList'),
-  adminToggleBtn: document.getElementById('adminToggleBtn'),
+  openAddBtn: document.getElementById('openAddBtn'),
   adminBar: document.getElementById('adminBar'),
   exportCsvBtn: document.getElementById('exportCsvBtn'),
   lockAdminBtn: document.getElementById('lockAdminBtn'),
-  openRsvpBtn: document.getElementById('openRsvpBtn'),
+  adminFooterBtn: document.getElementById('adminFooterBtn'),
+  guestList: document.getElementById('guestList'),
+
   rsvpModal: document.getElementById('rsvpModal'),
   rsvpForm: document.getElementById('rsvpForm'),
-  closeRsvpBtn: document.getElementById('closeRsvpBtn'),
+  rsvpModalTitle: document.getElementById('rsvpModalTitle'),
+  closeRsvpX: document.getElementById('closeRsvpX'),
+  cancelRsvpBtn: document.getElementById('cancelRsvpBtn'),
   fullNameInput: document.getElementById('fullNameInput'),
   pinInput: document.getElementById('pinInput'),
-  statusInput: document.getElementById('statusInput'),
-  headcountRow: document.getElementById('headcountRow'),
-  totalAttendingInput: document.getElementById('totalAttendingInput'),
+  pinHint: document.getElementById('pinHint'),
+  typeSoloBtn: document.getElementById('typeSoloBtn'),
+  typeFamilyBtn: document.getElementById('typeFamilyBtn'),
+  familyControls: document.getElementById('familyControls'),
+  stepMinusBtn: document.getElementById('stepMinusBtn'),
+  stepPlusBtn: document.getElementById('stepPlusBtn'),
+  totalAttendingLabel: document.getElementById('totalAttendingLabel'),
   familyMembersBox: document.getElementById('familyMembersBox'),
   notesInput: document.getElementById('notesInput'),
   rsvpError: document.getElementById('rsvpError'),
+
   adminModal: document.getElementById('adminModal'),
   adminForm: document.getElementById('adminForm'),
-  closeAdminBtn: document.getElementById('closeAdminBtn'),
+  closeAdminX: document.getElementById('closeAdminX'),
+  cancelAdminBtn: document.getElementById('cancelAdminBtn'),
   adminPasswordInput: document.getElementById('adminPasswordInput'),
   adminError: document.getElementById('adminError'),
 };
 
 function adminHeaders() {
   return state.adminPassword ? { 'x-admin-password': state.adminPassword } : {};
-}
-
-function syncAdminUi() {
-  const isAdmin = Boolean(state.adminPassword);
-  el.adminBar.classList.toggle('hidden', !isAdmin);
-  el.adminToggleBtn.textContent = isAdmin ? 'Admin Unlocked' : 'Admin';
-}
-
-function renderFamilyInputs(existingMembers = []) {
-  const isAttending = el.statusInput.value === 'attending';
-  el.headcountRow.classList.toggle('hidden', !isAttending);
-  if (!isAttending) {
-    el.familyMembersBox.innerHTML = '';
-    return;
-  }
-  const total = Math.max(1, Number.parseInt(el.totalAttendingInput.value, 10) || 1);
-  const extraCount = total - 1;
-  el.familyMembersBox.innerHTML = '';
-  for (let i = 0; i < extraCount; i += 1) {
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.placeholder = `Family member ${i + 1} full name`;
-    input.value = existingMembers[i] || '';
-    input.dataset.familyMember = '1';
-    el.familyMembersBox.appendChild(input);
-  }
-}
-
-function openRsvpModal(guest = null) {
-  el.rsvpError.textContent = '';
-  el.fullNameInput.value = guest ? guest.fullName : '';
-  el.pinInput.value = '';
-  el.statusInput.value = guest ? guest.status : 'attending';
-  el.totalAttendingInput.value = guest ? Math.max(1, guest.totalAttending || 1) : 1;
-  el.notesInput.value = guest ? guest.notes || '' : '';
-  renderFamilyInputs(guest ? guest.familyMembers || [] : []);
-  el.rsvpModal.showModal();
-}
-
-function renderGuests() {
-  if (!state.guests.length) {
-    el.guestList.innerHTML = '<p class="guest-meta">No matching RSVP entries yet.</p>';
-    return;
-  }
-  el.guestList.innerHTML = state.guests
-    .map((g) => {
-      const members = (g.familyMembers || []).join(', ');
-      const meta = [
-        `Status: ${g.status}`,
-        g.status === 'attending' ? `Headcount: ${g.totalAttending}` : null,
-        members ? `Family: ${members}` : null,
-        g.notes ? `Notes: ${g.notes}` : null,
-      ]
-        .filter(Boolean)
-        .join(' · ');
-
-      const deleteBtn = state.adminPassword
-        ? `<button class="btn btn-danger" data-delete="${g._id}" type="button">Delete</button>`
-        : '';
-
-      return `
-        <article class="guest-card">
-          <div>
-            <strong>${escapeHtml(g.fullName)}</strong>
-            <div class="guest-meta">${escapeHtml(meta)}</div>
-          </div>
-          <div class="guest-actions">
-            <button class="btn btn-ghost" data-edit="${g._id}" type="button">Edit</button>
-            ${deleteBtn}
-          </div>
-        </article>
-      `;
-    })
-    .join('');
 }
 
 function escapeHtml(str) {
@@ -122,50 +58,171 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function syncAdminChrome() {
+  const isAdmin = Boolean(state.adminPassword);
+  el.adminBar.classList.toggle('hidden', !isAdmin);
+  el.adminFooterBtn.textContent = isAdmin ? 'Admin (Unlocked)' : 'Admin';
+  const canPublicEdit = !state.locked || isAdmin;
+  el.openAddBtn.disabled = !canPublicEdit;
+}
+
+function renderFamilyInputs(existingMembers = []) {
+  const isFamily = state.attendanceMode === 'family';
+  el.familyControls.classList.toggle('hidden', !isFamily);
+  if (!isFamily) {
+    el.familyMembersBox.innerHTML = '';
+    return;
+  }
+  state.familyCount = Math.max(2, state.familyCount);
+  el.totalAttendingLabel.textContent = String(state.familyCount);
+  el.stepMinusBtn.disabled = state.familyCount <= 2;
+
+  const extraInputs = state.familyCount - 1;
+  el.familyMembersBox.innerHTML = '';
+  for (let i = 0; i < extraInputs; i += 1) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = `Family Member ${i + 1}`;
+    input.value = existingMembers[i] || '';
+    input.dataset.familyMember = '1';
+    el.familyMembersBox.appendChild(input);
+  }
+}
+
+function setAttendanceMode(mode, existingMembers = []) {
+  state.attendanceMode = mode === 'family' ? 'family' : 'solo';
+  el.typeSoloBtn.classList.toggle('active', state.attendanceMode === 'solo');
+  el.typeFamilyBtn.classList.toggle('active', state.attendanceMode === 'family');
+  renderFamilyInputs(existingMembers);
+}
+
+function openRsvpModal(guest = null) {
+  state.editingGuest = guest;
+  el.rsvpError.textContent = '';
+  el.rsvpModalTitle.textContent = guest ? 'Update Your RSVP' : 'Add / Update Your RSVP';
+  el.fullNameInput.value = guest ? guest.fullName : '';
+  el.pinInput.value = '';
+  el.pinHint.textContent = state.adminPassword
+    ? 'Admin mode active: PIN is optional for overrides.'
+    : guest
+      ? 'Enter your personal PIN to update this entry.'
+      : 'Protects your entry from accidental edits.';
+  el.notesInput.value = guest ? guest.notes || '' : '';
+
+  const total = guest ? Number(guest.totalAttending || 1) : 1;
+  if (total > 1 || (guest && Array.isArray(guest.familyMembers) && guest.familyMembers.length > 0)) {
+    state.familyCount = Math.max(2, total);
+    setAttendanceMode('family', guest ? guest.familyMembers || [] : []);
+  } else {
+    state.familyCount = 2;
+    setAttendanceMode('solo', []);
+  }
+
+  el.rsvpModal.showModal();
+}
+
+function renderGuests() {
+  const canEditAny = !state.locked || Boolean(state.adminPassword);
+  if (!state.guests.length) {
+    el.guestList.innerHTML =
+      '<div class="empty-state">No matching entries found. Click <strong>+ Add Your Name to the List</strong> to RSVP.</div>';
+    return;
+  }
+
+  el.guestList.innerHTML = state.guests
+    .map((g) => {
+      const total = Math.max(1, Number(g.totalAttending || 1));
+      const isSolo = total === 1 && (!g.familyMembers || g.familyMembers.length === 0);
+      const badgeText = isSolo ? 'Individual (1)' : `Family of ${total}`;
+      const badgeClass = isSolo ? 'badge solo' : 'badge';
+      const membersLine = (g.familyMembers || []).filter(Boolean).join(', ');
+      const noteSuffix = g.notes ? ` · ${g.notes}` : '';
+      const subText = `${membersLine || (isSolo ? 'Attending solo' : 'Family RSVP')}${noteSuffix}`;
+
+      const deleteBtn = state.adminPassword
+        ? `<button class="btn-delete" data-delete="${g._id}" type="button">Delete</button>`
+        : '';
+
+      return `
+        <article class="guest-card">
+          <div>
+            <div class="guest-title-row">
+              <span class="guest-name">${escapeHtml(g.fullName)}</span>
+              <span class="${badgeClass}">${escapeHtml(badgeText)}</span>
+            </div>
+            <div class="guest-sub">${escapeHtml(subText)}</div>
+          </div>
+          <div class="guest-actions">
+            <button class="btn-edit" data-edit="${g._id}" type="button" ${canEditAny ? '' : 'disabled'}>
+              <span aria-hidden="true">🔒</span> Edit
+            </button>
+            ${deleteBtn}
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
 async function loadGuests() {
   const q = encodeURIComponent(el.searchInput.value.trim());
   const res = await fetch(`/api/guests?q=${q}`);
   const data = await res.json();
+
   state.guests = data.guests || [];
   state.locked = Boolean(data.locked);
   state.deadlineIso = data.deadlineIso || '';
 
   const s = data.summary || {};
-  el.statEntries.textContent = s.totalEntries ?? 0;
-  el.statAttending.textContent = s.attendingEntries ?? 0;
-  el.statHeadcount.textContent = s.totalHeadcount ?? 0;
-  el.statDeclined.textContent = s.declinedEntries ?? 0;
+  const totalGuests = s.totalHeadcount ?? 0;
+  const totalFamilies = s.totalEntries ?? state.guests.length;
 
-  const formatted = state.deadlineIso
-    ? new Date(state.deadlineIso).toLocaleString('en-GB', { timeZone: 'America/Paramaribo' })
-    : '';
-  el.banner.textContent = state.locked
-    ? `RSVP editing locked (deadline ${formatted} Paramaribo). Admin override active only.`
-    : `Open until ${formatted} (America/Paramaribo)`;
+  el.headerSummary.textContent = `Total: ${totalGuests} Guests (${totalFamilies} Families)`;
+  el.footerTotals.textContent = `Total: ${totalGuests} Guests · ${totalFamilies} Families`;
 
+  el.deadlineBanner.classList.toggle('locked', state.locked);
+  el.deadlineBanner.textContent = state.locked
+    ? 'Deadline passed (Jan 1) — List is locked. Admin login required for changes.'
+    : 'Open for edits until Jan 1 — Admin-only after deadline';
+
+  syncAdminChrome();
   renderGuests();
 }
 
 el.searchInput.addEventListener('input', () => loadGuests());
-el.statusInput.addEventListener('change', () => renderFamilyInputs());
-el.totalAttendingInput.addEventListener('input', () => {
+el.openAddBtn.addEventListener('click', () => openRsvpModal(null));
+el.closeRsvpX.addEventListener('click', () => el.rsvpModal.close());
+el.cancelRsvpBtn.addEventListener('click', () => el.rsvpModal.close());
+
+el.typeSoloBtn.addEventListener('click', () => setAttendanceMode('solo', []));
+el.typeFamilyBtn.addEventListener('click', () => {
   const current = Array.from(el.familyMembersBox.querySelectorAll('input')).map((i) => i.value);
+  setAttendanceMode('family', current);
+});
+
+el.stepMinusBtn.addEventListener('click', () => {
+  const current = Array.from(el.familyMembersBox.querySelectorAll('input')).map((i) => i.value);
+  state.familyCount = Math.max(2, state.familyCount - 1);
   renderFamilyInputs(current);
 });
 
-el.openRsvpBtn.addEventListener('click', () => openRsvpModal());
-el.closeRsvpBtn.addEventListener('click', () => el.rsvpModal.close());
+el.stepPlusBtn.addEventListener('click', () => {
+  const current = Array.from(el.familyMembersBox.querySelectorAll('input')).map((i) => i.value);
+  state.familyCount = Math.min(20, state.familyCount + 1);
+  renderFamilyInputs(current);
+});
 
 el.guestList.addEventListener('click', async (e) => {
-  const editId = e.target.dataset.edit;
-  if (editId) {
-    const guest = state.guests.find((g) => g._id === editId);
+  const editBtn = e.target.closest('[data-edit]');
+  if (editBtn) {
+    const guest = state.guests.find((g) => g._id === editBtn.dataset.edit);
     if (guest) openRsvpModal(guest);
     return;
   }
-  const delId = e.target.dataset.delete;
-  if (delId && state.adminPassword) {
-    const res = await fetch(`/api/admin/guests/${delId}`, {
+
+  const delBtn = e.target.closest('[data-delete]');
+  if (delBtn && state.adminPassword) {
+    const res = await fetch(`/api/admin/guests/${delBtn.dataset.delete}`, {
       method: 'DELETE',
       headers: adminHeaders(),
     });
@@ -176,15 +233,21 @@ el.guestList.addEventListener('click', async (e) => {
 el.rsvpForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   el.rsvpError.textContent = '';
-  const familyMembers = Array.from(el.familyMembersBox.querySelectorAll('input'))
-    .map((i) => i.value.trim())
-    .filter(Boolean);
+
+  const fullName = el.fullNameInput.value.trim();
+  const pin = el.pinInput.value.trim();
+  const isFamily = state.attendanceMode === 'family';
+  const familyMembers = isFamily
+    ? Array.from(el.familyMembersBox.querySelectorAll('input'))
+        .map((i) => i.value.trim())
+        .filter(Boolean)
+    : [];
 
   const payload = {
-    fullName: el.fullNameInput.value.trim(),
-    pin: el.pinInput.value.trim(),
-    status: el.statusInput.value,
-    totalAttending: Number.parseInt(el.totalAttendingInput.value, 10) || 1,
+    fullName,
+    pin,
+    status: 'attending',
+    totalAttending: isFamily ? state.familyCount : 1,
     familyMembers,
     notes: el.notesInput.value.trim(),
   };
@@ -200,7 +263,11 @@ el.rsvpForm.addEventListener('submit', async (e) => {
 
   const data = await res.json();
   if (!res.ok) {
-    el.rsvpError.textContent = data.error || 'Could not save RSVP.';
+    if (res.status === 409 || /exists|pin/i.test(data.error || '')) {
+      el.rsvpError.textContent = `${data.error} Enter your personal PIN to update that entry.`;
+    } else {
+      el.rsvpError.textContent = data.error || 'Could not save your RSVP.';
+    }
     return;
   }
 
@@ -208,12 +275,13 @@ el.rsvpForm.addEventListener('submit', async (e) => {
   await loadGuests();
 });
 
-el.adminToggleBtn.addEventListener('click', () => {
+el.adminFooterBtn.addEventListener('click', () => {
   el.adminError.textContent = '';
   el.adminPasswordInput.value = '';
   el.adminModal.showModal();
 });
-el.closeAdminBtn.addEventListener('click', () => el.adminModal.close());
+el.closeAdminX.addEventListener('click', () => el.adminModal.close());
+el.cancelAdminBtn.addEventListener('click', () => el.adminModal.close());
 
 el.adminForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -229,7 +297,7 @@ el.adminForm.addEventListener('submit', async (e) => {
   }
   state.adminPassword = pw;
   sessionStorage.setItem('koewarasan_admin_pw', pw);
-  syncAdminUi();
+  syncAdminChrome();
   el.adminModal.close();
   await loadGuests();
 });
@@ -237,7 +305,7 @@ el.adminForm.addEventListener('submit', async (e) => {
 el.lockAdminBtn.addEventListener('click', async () => {
   state.adminPassword = '';
   sessionStorage.removeItem('koewarasan_admin_pw');
-  syncAdminUi();
+  syncAdminChrome();
   await loadGuests();
 });
 
@@ -253,5 +321,5 @@ el.exportCsvBtn.addEventListener('click', async () => {
   URL.revokeObjectURL(url);
 });
 
-syncAdminUi();
+syncAdminChrome();
 loadGuests();

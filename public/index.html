@@ -3,81 +3,133 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Koewarasan Guestlist</title>
+    <title>Guestlist: Brand New Event Koewarasan</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div>
-        <h1>Koewarasan Guestlist</h1>
-        <p id="deadlineBanner" class="banner">Checking RSVP deadline...</p>
-      </div>
-      <div class="topbar-actions">
-        <button id="openRsvpBtn" class="btn btn-primary" type="button">RSVP / Edit</button>
-        <button id="adminToggleBtn" class="btn btn-ghost" type="button">Admin</button>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="logo-ring" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3v4M10 7h4M6 21v-8l6-5 6 5v8M10 21v-5a2 2 0 0 1 4 0v5" />
+            </svg>
+          </div>
+          <h1>Guestlist: Brand New Event Koewarasan</h1>
+        </div>
+        <p id="headerSummary" class="header-summary">Total: 0 Guests (0 Families)</p>
       </div>
     </header>
 
-    <main class="container">
-      <section class="stats" id="statsGrid">
-        <div class="stat-card"><span>Entries</span><strong id="statEntries">0</strong></div>
-        <div class="stat-card"><span>Attending</span><strong id="statAttending">0</strong></div>
-        <div class="stat-card"><span>Headcount</span><strong id="statHeadcount">0</strong></div>
-        <div class="stat-card"><span>Declined</span><strong id="statDeclined">0</strong></div>
-      </section>
+    <main class="page">
+      <div id="deadlineBanner" class="deadline-banner" role="status">
+        Open for edits until Jan 1 — Admin-only after deadline
+      </div>
 
-      <section class="toolbar">
-        <input id="searchInput" type="search" placeholder="Search guest or family member..." />
-        <div id="adminBar" class="admin-bar hidden">
-          <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
-          <button id="lockAdminBtn" class="btn btn-ghost" type="button">Lock Admin</button>
+      <section class="panel">
+        <div class="controls-row">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search your name on the guestlist..."
+              aria-label="Search your name on the guestlist"
+            />
+          </div>
+          <button id="openAddBtn" class="btn-gradient" type="button">
+            + Add Your Name to the List
+          </button>
         </div>
-      </section>
 
-      <section id="guestList" class="guest-list"></section>
+        <div id="adminBar" class="admin-bar hidden">
+          <span class="admin-pill">Admin Mode Active</span>
+          <button id="exportCsvBtn" class="btn-soft" type="button">Export CSV</button>
+          <button id="lockAdminBtn" class="btn-outline" type="button">Lock Admin</button>
+        </div>
+
+        <h2 class="section-heading">Live Guest List</h2>
+        <div id="guestList" class="guest-list" aria-live="polite"></div>
+
+        <footer class="list-footer">
+          <span id="footerTotals">Total: 0 Guests · 0 Families</span>
+          <button id="adminFooterBtn" class="footer-link" type="button">Admin</button>
+        </footer>
+      </section>
     </main>
 
     <dialog id="rsvpModal" class="modal">
-      <form id="rsvpForm" method="dialog">
-        <h2>RSVP / Update Entry</h2>
-        <label>Full Name
-          <input id="fullNameInput" name="fullName" required />
+      <form id="rsvpForm" method="dialog" class="modal-card">
+        <div class="modal-head">
+          <div>
+            <h2 id="rsvpModalTitle">Add / Update Your RSVP</h2>
+            <p class="modal-sub">Enter or update your guest details</p>
+          </div>
+          <button type="button" id="closeRsvpX" class="icon-close" aria-label="Close">✕</button>
+        </div>
+
+        <label class="field">
+          <span>Full Name</span>
+          <input id="fullNameInput" name="fullName" required placeholder="e.g. Saba or Deonarine Family" />
         </label>
-        <label>PIN (4+ chars)
-          <input id="pinInput" name="pin" type="password" minlength="4" />
+
+        <label class="field">
+          <span>Create/Enter Personal 4-Digit PIN or Password</span>
+          <input id="pinInput" name="pin" type="password" minlength="4" placeholder="••••" />
+          <small class="hint" id="pinHint">Protects your entry from accidental edits.</small>
         </label>
-        <label>Status
-          <select id="statusInput" name="status">
-            <option value="attending">Attending</option>
-            <option value="not_attending">Not Attending</option>
-            <option value="pending">Pending</option>
-          </select>
+
+        <div class="field">
+          <span>Attendance Type</span>
+          <div class="segmented" role="group" aria-label="Attendance Type">
+            <button type="button" id="typeSoloBtn" class="seg-btn active" data-mode="solo">Just Me</button>
+            <button type="button" id="typeFamilyBtn" class="seg-btn" data-mode="family">With Family</button>
+          </div>
+        </div>
+
+        <div id="familyControls" class="family-controls hidden">
+          <div class="stepper-row">
+            <span>Total Attending</span>
+            <div class="stepper">
+              <button type="button" id="stepMinusBtn" class="step-btn" aria-label="Decrease count">−</button>
+              <strong id="totalAttendingLabel">2</strong>
+              <button type="button" id="stepPlusBtn" class="step-btn" aria-label="Increase count">+</button>
+            </div>
+          </div>
+          <div id="familyMembersBox" class="family-grid"></div>
+        </div>
+
+        <label class="field">
+          <span>Notes (optional)</span>
+          <input id="notesInput" name="notes" placeholder="Dietary notes or arrival info" />
         </label>
-        <label id="headcountRow">Total Attending (including you)
-          <input id="totalAttendingInput" name="totalAttending" type="number" min="1" value="1" />
-        </label>
-        <div id="familyMembersBox" class="family-box"></div>
-        <label>Notes
-          <textarea id="notesInput" name="notes" rows="2"></textarea>
-        </label>
-        <p id="rsvpError" class="error"></p>
+
+        <p id="rsvpError" class="error-msg" role="alert"></p>
+
         <div class="modal-actions">
-          <button type="button" id="closeRsvpBtn" class="btn btn-ghost">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save RSVP</button>
+          <button type="submit" class="btn-save">Save / Update Entry</button>
+          <button type="button" id="cancelRsvpBtn" class="btn-outline">Cancel</button>
         </div>
       </form>
     </dialog>
 
     <dialog id="adminModal" class="modal">
-      <form id="adminForm" method="dialog">
-        <h2>Admin Unlock</h2>
-        <label>Admin Password
-          <input id="adminPasswordInput" type="password" required />
+      <form id="adminForm" method="dialog" class="modal-card compact">
+        <div class="modal-head">
+          <div>
+            <h2>Admin Login</h2>
+            <p class="modal-sub">Unlock edits after Jan 1, delete entries, or export CSV</p>
+          </div>
+          <button type="button" id="closeAdminX" class="icon-close" aria-label="Close">✕</button>
+        </div>
+        <label class="field">
+          <span>Admin Password</span>
+          <input id="adminPasswordInput" type="password" required autocomplete="current-password" />
         </label>
-        <p id="adminError" class="error"></p>
+        <p id="adminError" class="error-msg" role="alert"></p>
         <div class="modal-actions">
-          <button type="button" id="closeAdminBtn" class="btn btn-ghost">Cancel</button>
-          <button type="submit" class="btn btn-primary">Unlock</button>
+          <button type="submit" class="btn-save">Unlock Admin</button>
+          <button type="button" id="cancelAdminBtn" class="btn-outline">Cancel</button>
         </div>
       </form>
     </dialog>
