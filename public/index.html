@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="en">
+<html lang="nl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,15 +15,21 @@
               <path d="M12 3v4M10 7h4M6 21v-8l6-5 6 5v8M10 21v-5a2 2 0 0 1 4 0v5" />
             </svg>
           </div>
-          <h1>Guestlist: Brand New Event Koewarasan</h1>
+          <h1 data-i18n="title">Guestlist: Brand New Event Koewarasan</h1>
         </div>
-        <p id="headerSummary" class="header-summary">Total: 0 Guests (0 Families)</p>
+        <div class="header-right">
+          <p id="headerSummary" class="header-summary">Totaal: 0 Gasten (0 Families)</p>
+          <div class="lang-switch" role="group" aria-label="Taal / Language">
+            <button type="button" class="lang-btn active" data-lang="nl">NL</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
       </div>
     </header>
 
     <main class="page">
       <div id="deadlineBanner" class="deadline-banner" role="status">
-        Open for edits until Jan 1 — Admin-only after deadline
+        Open voor wijzigingen tot 1 jan — Alleen beheerder na deadline
       </div>
 
       <section class="panel">
@@ -33,27 +39,27 @@
             <input
               id="searchInput"
               type="search"
-              placeholder="Search your name on the guestlist..."
-              aria-label="Search your name on the guestlist"
+              placeholder="Zoek je naam op de gastenlijst..."
+              aria-label="Zoek je naam op de gastenlijst"
             />
           </div>
           <button id="openAddBtn" class="btn-gradient" type="button">
-            + Add Your Name to the List
+            + Zet je naam op de lijst
           </button>
         </div>
 
         <div id="adminBar" class="admin-bar hidden">
-          <span class="admin-pill">Admin Mode Active</span>
-          <button id="exportCsvBtn" class="btn-soft" type="button">Export CSV</button>
-          <button id="lockAdminBtn" class="btn-outline" type="button">Lock Admin</button>
+          <span class="admin-pill" data-i18n="adminActive">Beheerdersmodus actief</span>
+          <button id="exportCsvBtn" class="btn-soft" type="button" data-i18n="exportCsv">Exporteer CSV</button>
+          <button id="lockAdminBtn" class="btn-outline" type="button" data-i18n="lockAdmin">Vergrendel</button>
         </div>
 
-        <h2 class="section-heading">Live Guest List</h2>
+        <h2 class="section-heading" data-i18n="liveList">Live Gastenlijst</h2>
         <div id="guestList" class="guest-list" aria-live="polite"></div>
 
         <footer class="list-footer">
-          <span id="footerTotals">Total: 0 Guests · 0 Families</span>
-          <button id="adminFooterBtn" class="footer-link" type="button">Admin</button>
+          <span id="footerTotals">Totaal: 0 Gasten · 0 Families</span>
+          <button id="adminFooterBtn" class="footer-link" type="button">Beheerder / Admin</button>
         </footer>
       </section>
     </main>
@@ -62,53 +68,70 @@
       <form id="rsvpForm" method="dialog" class="modal-card">
         <div class="modal-head">
           <div>
-            <h2 id="rsvpModalTitle">Add / Update Your RSVP</h2>
-            <p class="modal-sub">Enter or update your guest details</p>
+            <h2 id="rsvpModalTitle">RSVP toevoegen / bijwerken</h2>
+            <p class="modal-sub" data-i18n="modalSub">Vul of wijzig je gastgegevens / Enter or update your guest details</p>
           </div>
-          <button type="button" id="closeRsvpX" class="icon-close" aria-label="Close">✕</button>
+          <button type="button" id="closeRsvpX" class="icon-close" aria-label="Sluiten">✕</button>
+        </div>
+
+        <div class="two-col">
+          <label class="field">
+            <span data-i18n="familyNameLabel">Familienaam / Family Name</span>
+            <input id="familyNameInput" name="familyName" required placeholder="bijv. Wirjosentono" />
+          </label>
+          <label class="field">
+            <span data-i18n="givenNamesLabel">Voornamen / First Names</span>
+            <input id="givenNamesInput" name="givenNames" required placeholder="bijv. Mi-ann" />
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label class="field">
+            <span data-i18n="roleLabel">Jeugd / Groep (LDS)</span>
+            <select id="roleSelect" name="role"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="ageLabel">Leeftijd / Age</span>
+            <input id="ageInput" name="age" type="number" min="0" max="125" placeholder="bijv. 17" />
+          </label>
         </div>
 
         <label class="field">
-          <span>Full Name</span>
-          <input id="fullNameInput" name="fullName" required placeholder="e.g. Saba or Deonarine Family" />
-        </label>
-
-        <label class="field">
-          <span>Create/Enter Personal 4-Digit PIN or Password</span>
+          <span data-i18n="pinLabel">Persoonlijke 4-cijferige pincode of wachtwoord / PIN</span>
           <input id="pinInput" name="pin" type="password" minlength="4" placeholder="••••" />
-          <small class="hint" id="pinHint">Protects your entry from accidental edits.</small>
+          <small class="hint" id="pinHint">Beschermt je invoer tegen per ongeluk wijzigen.</small>
         </label>
 
         <div class="field">
-          <span>Attendance Type</span>
+          <span data-i18n="attendanceType">Aanwezigheidstype / Attendance Type</span>
           <div class="segmented" role="group" aria-label="Attendance Type">
-            <button type="button" id="typeSoloBtn" class="seg-btn active" data-mode="solo">Just Me</button>
-            <button type="button" id="typeFamilyBtn" class="seg-btn" data-mode="family">With Family</button>
+            <button type="button" id="typeSoloBtn" class="seg-btn active" data-mode="solo">Alleen ik / Just Me</button>
+            <button type="button" id="typeFamilyBtn" class="seg-btn" data-mode="family">Met gezin / With Family</button>
           </div>
         </div>
 
         <div id="familyControls" class="family-controls hidden">
           <div class="stepper-row">
-            <span>Total Attending</span>
+            <span data-i18n="totalAttending">Totaal aanwezig / Total Attending</span>
             <div class="stepper">
-              <button type="button" id="stepMinusBtn" class="step-btn" aria-label="Decrease count">−</button>
+              <button type="button" id="stepMinusBtn" class="step-btn" aria-label="Minder">−</button>
               <strong id="totalAttendingLabel">2</strong>
-              <button type="button" id="stepPlusBtn" class="step-btn" aria-label="Increase count">+</button>
+              <button type="button" id="stepPlusBtn" class="step-btn" aria-label="Meer">+</button>
             </div>
           </div>
-          <div id="familyMembersBox" class="family-grid"></div>
+          <div id="familyMembersBox" class="family-members-list"></div>
         </div>
 
         <label class="field">
-          <span>Notes (optional)</span>
-          <input id="notesInput" name="notes" placeholder="Dietary notes or arrival info" />
+          <span data-i18n="notesLabel">Opmerkingen (optioneel) / Notes</span>
+          <input id="notesInput" name="notes" placeholder="bijv. first / dieetwensen" />
         </label>
 
         <p id="rsvpError" class="error-msg" role="alert"></p>
 
         <div class="modal-actions">
-          <button type="submit" class="btn-save">Save / Update Entry</button>
-          <button type="button" id="cancelRsvpBtn" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-save" id="saveRsvpBtn">Opslaan / Bijwerken</button>
+          <button type="button" id="cancelRsvpBtn" class="btn-outline" id="cancelRsvpBtnText">Annuleren</button>
         </div>
       </form>
     </dialog>
@@ -117,19 +140,19 @@
       <form id="adminForm" method="dialog" class="modal-card compact">
         <div class="modal-head">
           <div>
-            <h2>Admin Login</h2>
-            <p class="modal-sub">Unlock edits after Jan 1, delete entries, or export CSV</p>
+            <h2 data-i18n="adminLogin">Beheerder / Admin Login</h2>
+            <p class="modal-sub" data-i18n="adminSub">Ontgrendel na 1 jan, verwijder of exporteer CSV</p>
           </div>
-          <button type="button" id="closeAdminX" class="icon-close" aria-label="Close">✕</button>
+          <button type="button" id="closeAdminX" class="icon-close" aria-label="Sluiten">✕</button>
         </div>
         <label class="field">
-          <span>Admin Password</span>
+          <span data-i18n="adminPw">Beheerderswachtwoord / Admin Password</span>
           <input id="adminPasswordInput" type="password" required autocomplete="current-password" />
         </label>
         <p id="adminError" class="error-msg" role="alert"></p>
         <div class="modal-actions">
-          <button type="submit" class="btn-save">Unlock Admin</button>
-          <button type="button" id="cancelAdminBtn" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-save" data-i18n="unlock">Ontgrendelen</button>
+          <button type="button" id="cancelAdminBtn" class="btn-outline" data-i18n="cancel">Annuleren</button>
         </div>
       </form>
     </dialog>
